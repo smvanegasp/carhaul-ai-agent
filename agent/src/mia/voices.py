@@ -15,6 +15,9 @@ written out as words before any of them speaks (speech.py).
 
 2026-11-12: Deepgram Thalia is first and the default (was Cartesia Skylar): the Cartesia
 credits are spent, and Deepgram is the provider we pay for anyway (it's also the STT).
+
+2026-11-30: Cartesia Skylar is first and the default again (the team asked; the Cartesia
+key works again). Deepgram Thalia stays on offer.
 """
 
 from __future__ import annotations
@@ -42,20 +45,6 @@ VOICES: dict[str, Voice] = {
     v.key: v
     for v in [
         Voice(
-            "deepgram-thalia",
-            "deepgram",
-            "Deepgram · Thalia",
-            "aura-2-thalia-en",
-            "American, clear and energetic. Deepgram Aura-2, built for phone agents.",
-        ),
-        Voice(
-            "deepgram-athena",
-            "deepgram",
-            "Deepgram · Athena",
-            "aura-2-athena-en",
-            "American, calm and professional. Deepgram Aura-2.",
-        ),
-        Voice(
             "cartesia-skylar",
             "cartesia",
             "Cartesia · Skylar",
@@ -68,6 +57,20 @@ VOICES: dict[str, Voice] = {
             "Cartesia · Morgan",
             "0ee8beaa-db49-4024-940d-c7ea09b590b3",
             "American, polished and professional. Cartesia Sonic-3.",
+        ),
+        Voice(
+            "deepgram-thalia",
+            "deepgram",
+            "Deepgram · Thalia",
+            "aura-2-thalia-en",
+            "American, clear and energetic. Deepgram Aura-2, built for phone agents.",
+        ),
+        Voice(
+            "deepgram-athena",
+            "deepgram",
+            "Deepgram · Athena",
+            "aura-2-athena-en",
+            "American, calm and professional. Deepgram Aura-2.",
         ),
         Voice(
             "elevenlabs-sarah",
@@ -85,7 +88,7 @@ VOICES: dict[str, Voice] = {
         ),
     ]
 }
-DEFAULT = "deepgram-thalia"
+DEFAULT = "cartesia-skylar"
 
 
 def pick(key: str | None) -> Voice:
