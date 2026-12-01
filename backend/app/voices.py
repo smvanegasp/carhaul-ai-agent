@@ -11,21 +11,11 @@ from pydantic import BaseModel
 
 router = APIRouter()
 
-# Deepgram first (2026-11-12): the Cartesia credits are spent, and a caller who keeps the
-# first voice must still hear Mia.
-DEFAULT = "deepgram-thalia"
+# Cartesia Skylar first again (2026-11-30, the team asked; the Cartesia key works again).
+# Deepgram was first from 2026-11-12 while the Cartesia credits were spent.
+DEFAULT = "cartesia-skylar"
 # (key, label, description) in dropdown order.
 VOICES = [
-    (
-        "deepgram-thalia",
-        "Deepgram · Thalia",
-        "American, clear and energetic. Deepgram Aura-2, built for phone agents.",
-    ),
-    (
-        "deepgram-athena",
-        "Deepgram · Athena",
-        "American, calm and professional. Deepgram Aura-2.",
-    ),
     (
         "cartesia-skylar",
         "Cartesia · Skylar",
@@ -35,6 +25,16 @@ VOICES = [
         "cartesia-morgan",
         "Cartesia · Morgan",
         "American, polished and professional. Cartesia Sonic-3.",
+    ),
+    (
+        "deepgram-thalia",
+        "Deepgram · Thalia",
+        "American, clear and energetic. Deepgram Aura-2, built for phone agents.",
+    ),
+    (
+        "deepgram-athena",
+        "Deepgram · Athena",
+        "American, calm and professional. Deepgram Aura-2.",
     ),
     (
         "elevenlabs-sarah",

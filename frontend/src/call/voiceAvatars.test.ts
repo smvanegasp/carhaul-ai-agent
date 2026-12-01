@@ -5,17 +5,17 @@ import { voiceAvatar, voiceName } from "./voiceAvatars";
 
 // The labels of backend/app/voices.py.
 const LABELS = [
-  "Deepgram · Thalia",
-  "Deepgram · Athena",
   "Cartesia · Skylar",
   "Cartesia · Morgan",
+  "Deepgram · Thalia",
+  "Deepgram · Athena",
   "ElevenLabs · Sarah",
   "ElevenLabs · Jessica",
 ];
 
 describe("voice pictures", () => {
-  it("gives the default voice (Thalia) Mia's picture", () => {
-    expect(voiceAvatar("Deepgram · Thalia")).toBe(mia);
+  it("gives the default voice (Skylar) Mia's picture", () => {
+    expect(voiceAvatar("Cartesia · Skylar")).toBe(mia);
     expect(voiceAvatar(null)).toBe(mia);
   });
 
