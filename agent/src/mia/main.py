@@ -33,7 +33,7 @@ from livekit.agents import (
 )
 from livekit.plugins import deepgram, silero
 
-from mia import catalog, guardrails, idle, noise, records, silence, transfer, voices
+from mia import catalog, guardrails, idle, noise, records, silence, stt, transfer, voices
 from mia.agent import Mia, make_llm, new_session
 from mia.carhauler import CarHaulerClient
 from mia.events import TOPIC, CallEvents
@@ -154,7 +154,7 @@ async def entrypoint(ctx: JobContext) -> None:
     noise_profile = noise.profile(meta.get("noise"))
     turn_detector = os.environ.get("MIA_TURN_DETECTOR") or "auto"
     events.config(
-        stt="Deepgram nova-3",
+        stt="Deepgram nova-3 + key terms",
         llm=f"Groq {llm.model}",
         tts=voice.label,
         turn_detector=f"LiveKit {turn_detector}",
@@ -165,7 +165,8 @@ async def entrypoint(ctx: JobContext) -> None:
     session = new_session(
         state,
         llm=llm,
-        stt=deepgram.STT(model="nova-3", language="en-US"),
+        # Key terms (stt.py): car makes and models a general model mishears.
+        stt=deepgram.STT(model="nova-3", language="en-US", keyterm=stt.KEYTERMS),
         tts=voices.make_tts(voice),
         vad=ctx.proc.userdata["vad"],
         turn_handling={

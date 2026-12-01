@@ -19,7 +19,7 @@ calls, latency), and **Stats** tells the story: transfers to a licensed represen
 | Part | Choice |
 | --- | --- |
 | Real-time audio | LiveKit Cloud (WebRTC); SIP out through a Twilio trunk to transfer callers to a person |
-| Speech-to-text | Deepgram nova-3 |
+| Speech-to-text | Deepgram nova-3, with key terms for car makes and models |
 | LLM | Groq, `openai/gpt-oss-20b` |
 | Text-to-speech | The caller picks one of 6 American voices: Deepgram Aura-2 (Thalia, the first choice), Cartesia sonic-3 or ElevenLabs flash v2.5, two each |
 | Turn taking | LiveKit background voice cancellation (Krisp), Silero VAD, LiveKit turn detector, interruptions (caller can talk over Mia) |
