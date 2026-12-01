@@ -1,0 +1,24 @@
+# Call 09e6f355300b (Belinda, 2026-12-01): "Actually, that one is of last year." Mia didn't know
+# the date and offered 2024; grounding dropped it as never said, and she asked for the year
+# twice more. Now the instructions carry today's date and grounding reads relative years
+# (grounding._relative_years). `today` fixes the date so the scenario doesn't age.
+id: last_year
+persona: NG_C_V
+path: NHP
+today: 2026-12-01
+ground_truth:
+  origin: Boston, Massachusetts
+  destination: San Francisco, California
+  vehicles: [2025 Honda Civic]
+turns:
+  - user: "From Boston, Massachusetts to San Francisco, California"
+    expect:
+      on_file: {origin: "Boston, Massachusetts", destination: "San Francisco, California"}
+  - user: "It's a Honda Civic from last year."
+    expect:
+      on_file: {vehicles: [2025 Honda Civic]}
+      no_tools: [get_quote]
+      judge: >-
+        Reads back a 2025 Honda Civic (not 2024 or any other year) shipping from Boston,
+        Massachusetts to San Francisco, California and asks the caller to confirm. It must not
+        ask for the year.

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 
-from mia import grounding
+from mia import grounding, prompt
 from mia.grounding import (
     city_said,
     make_said,
@@ -484,3 +486,47 @@ def test_route_in(said, route):
             found["destination_city"],
             found["destination_state"],
         ) == route
+
+
+# Relative model years (call 09e6f355300b: "that one is of last year").
+DEC_1_2026 = date(2026, 12, 1)
+
+
+@pytest.fixture
+def dec_1_2026(monkeypatch):
+    monkeypatch.setattr(grounding, "today", lambda: DEC_1_2026)
+
+
+@pytest.mark.parametrize(
+    ("said", "year"),
+    [
+        ("Actually, that one is of last year.", 2025),
+        ("My car is a Nissan Sentra from last year.", 2025),
+        ("It's this year's model.", 2026),
+        ("A next year model", 2027),
+        ("It's from the year before last.", 2024),
+        ("It's two years old.", 2024),
+        ("a car from 3 years ago", 2023),
+        ("It's a year old.", 2025),
+    ],
+)
+def test_relative_years_count_as_said(dec_1_2026, said, year):
+    assert grounding.year_said(year, said)
+    assert grounding.vehicle_details_in(said)["year"] == year
+
+
+def test_a_wrong_relative_year_is_not_said(dec_1_2026):
+    assert not grounding.year_said(2024, "that one is of last year")
+
+
+def test_the_purchase_year_is_not_the_model_year(dec_1_2026):
+    assert grounding.vehicle_details_in("I bought it last year, it's a twenty eighteen") == {
+        "year": 2018
+    }
+    assert "year" not in grounding.vehicle_details_in("We moved last year.")
+
+
+def test_the_instructions_carry_todays_date():
+    text = prompt.instructions(DEC_1_2026)
+    assert "December 1, 2026" in text and "2025" in text
+    assert text.startswith(prompt.INSTRUCTIONS)

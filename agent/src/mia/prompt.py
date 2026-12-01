@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from datetime import date
 
 # Direct: the greeting asks the first question itself (Sergio, 2026-11-11: no "Shall we
 # start?"; the fewer steps to the price, the better). Still says she's a virtual assistant.
@@ -112,3 +113,15 @@ If the caller asks something unrelated to car shipping (a joke, trivia, nonsense
 note_off_topic and follow its `next`: a few words at most, then back to the quote. Never
 transfer someone for an off-topic question.
 """
+
+
+def instructions(today: date | None = None) -> str:
+    """The instructions with today's date, so "last year" or "a two-year-old car" mean the
+    right year (call 09e6f355300b: "last year" became 2024 in 2026). Code grounds the year too
+    (grounding._relative_years)."""
+    day = today or date.today()
+    return (
+        f"{INSTRUCTIONS}\n# Today\n"
+        f"Today is {day:%A, %B} {day.day}, {day.year}. A car from last year is a "
+        f"{day.year - 1}, this year a {day.year}.\n"
+    )
