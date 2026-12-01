@@ -27,7 +27,7 @@ from livekit.agents.voice import UserTurnExceededEvent
 from livekit.plugins import groq
 
 from mia import faq, grounding, guardrails, noise, speech, tools
-from mia.prompt import INSTRUCTIONS, pick_greeting
+from mia.prompt import instructions, pick_greeting
 from mia.state import QuoteSession
 from mia.tools import OFF_TOPIC_LIMIT, Services, model_from_words
 
@@ -250,7 +250,8 @@ class Mia(Agent):
         ctx = chat_ctx or ChatContext()
         # The greeting is always Mia's first line, so the model knows the call already started.
         ctx.add_message(role="assistant", content=self.greeting)
-        super().__init__(instructions=INSTRUCTIONS, chat_ctx=ctx)
+        # Today's date, so "last year" is the right year (grounding.today: one clock for both).
+        super().__init__(instructions=instructions(grounding.today()), chat_ctx=ctx)
 
     async def llm_node(
         self,

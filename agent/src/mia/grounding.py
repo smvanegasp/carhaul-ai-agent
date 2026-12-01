@@ -13,6 +13,7 @@ it catches values that appear nowhere in what the caller said.
 from __future__ import annotations
 
 import re
+from datetime import date
 from difflib import SequenceMatcher
 from typing import Any
 
@@ -427,7 +428,9 @@ def year_said(year: int | str, said: str) -> bool:
         return _fuzzy_in(str(y), said)
     text = " ".join(_words(said))
     padded = f" {text} "
-    return any(f" {form} " in padded for form in spoken_years(y))
+    if any(f" {form} " in padded for form in spoken_years(y)):
+        return True
+    return any(found == y for _, _, found in _relative_years(_words(said)))
 
 
 def vehicle_type_said(vehicle_type: str, said: str) -> bool:
@@ -620,11 +623,67 @@ _CORRECTION_WORDS = {
 }
 
 
-def _years_in(text: str) -> list[tuple[int, int, int]]:
-    """(start, end, year) for each year said in ``text``, as digits or words ("twenty ten").
-    Bare two-digit forms ("ten", "20") are left out: too ambiguous to place."""
-    words = _words(text)
+def today() -> date:
+    """Today's date (a function so tests can fix it)."""
+    return date.today()
+
+
+# Relative model years (call 09e6f355300b, 2026-12-01: "that one is of last year" for a Nissan
+# Sentra; the model said 2024, not knowing the date, and grounding dropped it as never said).
+_COUNT_WORDS = {
+    "a": 1,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "fifteen": 15,
+    "twenty": 20,
+}
+# "I bought it last year" dates the purchase, not the model: no year from these.
+_NOT_MODEL_YEAR = {"bought", "got", "purchased", "moved", "since", "ago", "back"}
+_RELATIVE = [
+    (("the", "year", "before", "last"), -2),
+    (("year", "before", "last"), -2),
+    (("this", "year"), 0),
+    (("last", "year"), -1),
+    (("next", "year"), 1),
+]
+
+
+def _relative_years(words: list[str], now: date | None = None) -> list[tuple[int, int, int]]:
+    """(start, end, year) for model years said relative to today: "last year", "this year",
+    "next year", "the year before last", "two years ago", "three years old"."""
+    current = (now or today()).year
     found: list[tuple[int, int, int]] = []
+    for i in range(len(words)):
+        for phrase, delta in _RELATIVE:
+            n = len(phrase)
+            if tuple(words[i : i + n]) == phrase:
+                if not _NOT_MODEL_YEAR & set(words[max(0, i - 4) : i]):
+                    found.append((i, i + n, current + delta))
+                break
+        count = int(words[i]) if words[i].isdigit() else _COUNT_WORDS.get(words[i])
+        unit = words[i + 1 : i + 3]
+        if count and 0 < count < 40 and unit and unit[0] in ("year", "years"):
+            if unit[1:] in (["old"], ["ago"]):
+                found.append((i, i + 3, current - count))
+    return found
+
+
+def _years_in(text: str) -> list[tuple[int, int, int]]:
+    """(start, end, year) for each year said in ``text``, as digits or words ("twenty ten") or
+    relative to today ("last year"). Bare two-digit forms ("ten", "20") are left out: too
+    ambiguous to place."""
+    words = _words(text)
+    found: list[tuple[int, int, int]] = list(_relative_years(words))
     for year in range(1950, 2031):
         for form in spoken_years(year):
             parts = form.split()

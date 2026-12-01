@@ -36,7 +36,9 @@ import asyncio
 import json
 import os
 import time
+from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 import httpx
 import pytest
@@ -46,7 +48,7 @@ from fake_geo import fake_city_to_zip
 from livekit.agents import FunctionCall, FunctionCallOutput
 from livekit.agents.llm import ChatMessage
 
-from mia import catalog
+from mia import catalog, grounding
 from mia.agent import Mia, make_llm, new_session
 from mia.carhauler import CarHaulerClient
 from mia.geo import city_to_zip
@@ -129,6 +131,16 @@ async def test_scenario_live(path):
 
 
 async def _run_scenario(scenario: dict, services: Services, fake_api) -> None:
+    if "today" in scenario:  # a fixed date for relative years ("last year")
+        day = scenario["today"]
+        day = day if isinstance(day, date) else date.fromisoformat(str(day))
+        with patch.object(grounding, "today", lambda: day):
+            await _run_scenario_on(scenario, services, fake_api)
+    else:
+        await _run_scenario_on(scenario, services, fake_api)
+
+
+async def _run_scenario_on(scenario: dict, services: Services, fake_api) -> None:
     state = QuoteSession()
     judge = make_llm(os.getenv("MIA_JUDGE_MODEL") or "openai/gpt-oss-120b")
     agent = Mia(services, greeting=GREETINGS[0])

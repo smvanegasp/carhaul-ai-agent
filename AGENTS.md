@@ -91,7 +91,7 @@ Fargate, not Lambda. Everything else follows the fit pattern.
 | Module | What |
 | --- | --- |
 | `agent.py` | `Mia` (LiveKit `Agent`): tools, the output guardrail in `llm_node`, `GroqLLM` (strict schemas off), `new_session()` |
-| `prompt.py` | Instructions and greetings (from `docs/CONVERSATION_DESIGN.md`) |
+| `prompt.py` | Instructions and greetings (from `docs/CONVERSATION_DESIGN.md`); `instructions(today)` adds the call's date |
 | `state.py` | `QuoteSession`: what's on file, quote IDs, trash, stage reached, dropped calls |
 | `tools.py` | Tool logic, LiveKit-free: every result has `on_file` and `next` (what Mia does now). Changes: `update_vehicle`, `remove_vehicle`, `undo_last_change`; `note_off_topic`; repeated failures escalate (`STILL_NOT_FOUND`) |
 | `grounding.py` | Was this detail actually said by the caller? Vehicle count, yes detection |
@@ -195,6 +195,15 @@ docker compose up        # api :8020, web :5190, DynamoDB Local :8030, agent wor
   token-endpoint rate limit, the daily call cap and the max call length.
 
 ## 6. Decisions log
+
+- 2026-12-01 (call 09e6f355300b): **Mia knows today's date, and "last year" is a year.** "That one
+  is of last year" became 2024 (the model didn't know it was 2026), and grounding dropped it as
+  never said, so she asked twice more. Now the instructions end with today's date
+  (`prompt.instructions`), and grounding reads relative model years in code ("last year",
+  "this year", "next year", "the year before last", "two years old/ago";
+  `grounding._relative_years`, one clock: `grounding.today`), but not after "bought"/"moved"
+  (a purchase date isn't a model year). Scenario `last_year` (with a fixed `today`): 0/3 before,
+  5/5 after, and passes on the real APIs.
 
 - 2026-12-01 (Belinda's calls): **The speech-to-text gets key terms** (`stt.py`). nova-3 heard
   "2019 Honda Civic" as "twenty nineteen on the savings" and "Nissan Sentra" as "Nissan Sony".
