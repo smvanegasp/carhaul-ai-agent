@@ -106,6 +106,7 @@ Fargate, not Lambda. Everything else follows the fit pattern.
 | `noise.py` | Noisy places: background voice cancellation (LiveKit BVC; **Linux only**, it crashes on Windows), a cap on a caller turn (`Mia.on_user_turn_exceeded`: 25 s, longer than any real turn; 12 s once noisy), noisy-call mode (3 signs -> 3 words to interrupt, the 12 s cap, one spoken notice). Profiles `full`/`filter`/`baseline` (`MIA_NOISE_HANDLING`, or `noise` in a test call's dispatch) |
 | `silence.py` | What Mia does when the caller goes quiet: "are you still there?", or a goodbye and hang-up |
 | `voices.py` | The 6 American voices callers can pick (2 each: Cartesia, Deepgram, ElevenLabs; Cartesia Skylar first and default again since 2026-11-30, Deepgram Thalia was from 2026-11-12 while the Cartesia credits were spent), each with a description; keys and descriptions match `backend/app/voices.py` |
+| `stt.py` | Key terms for Deepgram nova-3 (common makes and models, goodbye, body types): callers' car names were misheard ("Honda Civic" -> "on the savings"); measured in `evals/stt_keyterms/` |
 | `speech.py` | Numbers written out as words before any voice reads them (`Mia.tts_node`) |
 | `faq.py` | FAQ facts checked in code: if Mia's answer to an FAQ lacks its key fact (100 lb, cash on delivery...), the canonical answer is spoken first |
 | `catalog.py` | CarHauler catalog snapshot on disk (a week), so worker restarts don't spend API calls |
@@ -160,6 +161,9 @@ docker compose up        # api :8020, web :5190, DynamoDB Local :8030, agent wor
   against the `baseline`/`filter`/`full` noise profiles (21 calls, ~30 min, ~1 CarHauler call
   each). **Needs a Linux worker** (`docker compose up agent`): the filter crashes on Windows.
   Runs are committed to `evals/noisy_calls/` like the simulations.
+- `uv run python -m evals.stt_keyterms` (in `agent/`): speech-to-text key terms, Deepgram
+  voices read caller lines and nova-3 transcribes them with and without `stt.KEYTERMS` (a few
+  cents of Deepgram; no Cartesia). Results in `evals/stt_keyterms/`.
 - `uv run python -m evals.sim.run` (in `agent/`): **AI-vs-AI simulations**, 8 personas x 9
   paths (72 calls, ~10 min, cents of Groq; no CarHauler or Google calls). `--personas`,
   `--paths`, `--repeat`, `--limit`, `--scenario-runs N` (the scenario suite N times, for pass
@@ -191,6 +195,13 @@ docker compose up        # api :8020, web :5190, DynamoDB Local :8030, agent wor
   token-endpoint rate limit, the daily call cap and the max call length.
 
 ## 6. Decisions log
+
+- 2026-12-01 (Belinda's calls): **The speech-to-text gets key terms** (`stt.py`). nova-3 heard
+  "2019 Honda Civic" as "twenty nineteen on the savings" and "Nissan Sentra" as "Nissan Sony".
+  Measured (`evals/stt_keyterms.py`, Deepgram voices only, a few cents): car lines right
+  162/240 with no key terms, 173/240 with a fixed list of ~55, 175/240 adding every model of
+  the named make. The fixed list ships: the per-make one would reconnect Deepgram mid-call for
+  +2 and its long list heard wrong terms. No control line picked up an invented car.
 
 - 2026-11-30: **Cartesia Skylar is the default voice again** (the team asked; the Cartesia
   key answers again, checked with a one-word synthesis). Cartesia voices come first, Skylar
