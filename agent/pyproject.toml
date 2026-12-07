@@ -5,7 +5,7 @@ description = "Mia, the F&F car-shipping voice agent (LiveKit worker)."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "boto3>=1.44.12",
+    "boto3>=1.44.18",
     "googlemaps>=4.10.0",
     "httpx>=0.29.0",
     "livekit-agents[cartesia,deepgram,elevenlabs,groq,silero]>=1.9.0",
